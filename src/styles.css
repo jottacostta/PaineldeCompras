@@ -718,3 +718,8 @@ select:focus, input:focus {
   .rule-grid { grid-template-columns: 1fr; }
   .history-stat-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* Assinatura institucional local, fora da fila de pedidos. */
+.institutional-signature { display: flex; justify-content: center; padding: 0 14px 20px; }
+.institutional-signature img { display: block; width: 136px; max-width: 100%; height: 136px; object-fit: contain; background: #fff; border-radius: 6px; }
+@media print { .institutional-signature { display: none !important; } }
