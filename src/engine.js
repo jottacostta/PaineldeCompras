@@ -727,9 +727,19 @@ export function recalculateProducts(products, params) {
   }, params));
 }
 
-export function csvEscape(value) {
+// A coluna, e não o conteúdo importado, define o tipo da célula.
+// Não permita fórmulas em identificadores, descrições ou observações.
+const CSV_FORMULA_PREFIX = /^[\s\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f]*[=+\-@\t\r\n＝＋－＠]/u;
+const CSV_NEGATIVE_NUMBER = /^-\d+(?:[.,]\d+)*(?:[eE][+-]?\d+)?$/u;
+
+export function csvEscape(value, numeric = false) {
   const content = String(value ?? '');
-  return `"${content.replaceAll('"', '""')}"`;
+  const validNegative = numeric && (
+    (typeof value === 'number' && Number.isFinite(value)) ||
+    (typeof value === 'string' && !/[\t\r\n]/.test(value) && CSV_NEGATIVE_NUMBER.test(value))
+  );
+  const safe = CSV_FORMULA_PREFIX.test(content) && !validNegative ? "'" + content : content;
+  return `"${safe.replaceAll('"', '""')}"`;
 }
 
 export function exportRows(products, adjustments, selectedIds, storeName) {
@@ -760,5 +770,6 @@ export function exportRows(products, adjustments, selectedIds, storeName) {
 export function makeCsv(rows) {
   const headers = ['Loja', 'Código', 'Produto', 'Pasta', 'Prioridade', 'Quantidade para pedido', 'Estoque loja', 'Entradas consideradas', 'Saldo depósito', 'Cobertura atual (dias)', 'Cobertura projetada (dias)', 'Motivo', 'Alertas'];
   const data = rows.map((row) => [row.loja, row.codigo, row.produto, row.pasta, row.prioridade, row.pedido, row.estoqueLoja, row.entradas, row.saldoDeposito, row.coberturaAtual, row.coberturaProjetada, row.motivo, row.alertas]);
-  return `\uFEFF${[headers, ...data].map((row) => row.map(csvEscape).join(';')).join('\n')}`;
+  const numericColumns = new Set([5, 6, 7, 8, 9, 10]);
+  return `\uFEFF${[headers, ...data].map((row, index) => row.map((value, column) => csvEscape(value, index > 0 && numericColumns.has(column))).join(';')).join('\n')}`;
 }
