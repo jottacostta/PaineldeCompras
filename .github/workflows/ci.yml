@@ -32,6 +32,8 @@ jobs:
           corepack prepare pnpm@10.18.3 --activate
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Testes de regressão
+        run: pnpm test
       - name: Build
         env:
           VITE_BASE: /PaineldeCompras/
